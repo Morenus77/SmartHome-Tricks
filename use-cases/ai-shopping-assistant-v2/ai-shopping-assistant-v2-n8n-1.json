@@ -1,0 +1,1267 @@
+{
+  "name": "Grocery Assistant v2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b3eadfd6-cc50-4098-96ee-b98e4244e896",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -112
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "69QZlxxBRyU7gp8p",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2752,
+        -752
+      ],
+      "id": "ce620299-918c-4e23-8584-24ca746aa3a2",
+      "name": "Telegram Trigger",
+      "webhookId": "[Webhook_ID]",
+      "credentials": {
+        "telegramApi": {
+          "id": "iXsm1Y2bgQiCjsTf",
+          "name": "Telegram account (GroceryAssistant Bot)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.link_preview_options }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "link"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e249e94e-382f-43ec-b696-f764158a6d39",
+                    "leftValue": "={{ $json.message.photo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "img"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "36863371-60cf-4357-8eb6-7337f7f01e0a",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e45fc880-e8fb-4b4f-a6db-8fb86a570915",
+                    "leftValue": "={{ $json.message.document.mime_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1504,
+        -640
+      ],
+      "id": "0b339998-37f1-4fe2-a5a8-dbd339bd00e3",
+      "name": "Get content type"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.message.link_preview_options.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1216,
+        -976
+      ],
+      "id": "b74ae650-e148-4c20-af2f-33020afc3200",
+      "name": "Open link"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Extract the ingredients of the recipe end return them in a json",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "={{ $json.data }}"
+            }
+          ]
+        }
+      },
+      "id": "2efa804e-8c71-4c03-a86d-b00d751d6392",
+      "name": "Extract ingredients from link",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -960,
+        -976
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Extract the ingredients of the recipe end return them in a json",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary"
+            }
+          ]
+        }
+      },
+      "id": "e1a31dd7-5e6f-4426-8a10-e2eae53a9303",
+      "name": "Extract ingredients from image",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -960,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Extract the ingredients of the recipe end return them in a json; if it doesn't look like a recepite but a single ingredient, treat is as an such; if no quantity is specified, omit it",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "={{ $json.text }}"
+            }
+          ]
+        }
+      },
+      "id": "2e7d7977-b6f8-43b4-a8ba-da0525b1d165",
+      "name": "Extract ingredients from text",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -960,
+        -512
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "11fcd2ba-3e41-4771-ad58-3b46f305a3e8",
+              "leftValue": "={{ $json.authorized }}",
+              "rightValue": "[Chat_ID]",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1776,
+        -592
+      ],
+      "id": "1d0b58f0-49fe-41fc-a174-0c52fe1870d0",
+      "name": "Check authorized users"
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "leave",
+        "chatId": "={{ $json.result.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1216,
+        -208
+      ],
+      "id": "3afcc4c1-e0c6-4dd3-a961-2a3e884a929f",
+      "name": "Leave chat",
+      "webhookId": "[Webhook_ID]",
+      "credentials": {
+        "telegramApi": {
+          "id": "iXsm1Y2bgQiCjsTf",
+          "name": "Telegram account (GroceryAssistant Bot)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "You're not authorized to use this bot",
+        "replyMarkup": "replyKeyboardRemove",
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1504,
+        -208
+      ],
+      "id": "275653e6-e478-4632-b34e-61c7730e9808",
+      "name": "Unauthorized reply",
+      "webhookId": "[Webhook_ID]",
+      "credentials": {
+        "telegramApi": {
+          "id": "iXsm1Y2bgQiCjsTf",
+          "name": "Telegram account (GroceryAssistant Bot)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b7ac878-ad98-49a7-8095-ca4a15ff2c31",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1216,
+        -592
+      ],
+      "id": "3d18a256-e4bd-41f7-9c1a-fc5ef596edb8",
+      "name": "Get message text"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -432
+      ],
+      "id": "f00647fa-4255-4f2e-a53c-4982f40557c5",
+      "name": "Get PDF Content"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"ingredient\": { \"type\": \"string\" },\n      \"quantity\": { \"type\": \"string\" }\n    }\n  }\n}\n\n"
+      },
+      "id": "821b061f-dd57-4982-b78b-7ad8b14ae4f6",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://[FastAPI_IP]:8001/shopping/ingredients",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1504,
+        -1312
+      ],
+      "id": "1d7f6979-0223-4139-b3e6-5e89bc6b454c",
+      "name": "Get Cookidoo Shopping List",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "http://[FastAPI_IP]:8001/shopping/clear",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -32,
+        -1328
+      ],
+      "id": "39c83d12-d2bc-4c3b-b13c-60c3a888ee4b",
+      "name": "Purge Cookidoo Shopping List",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    new_items: $input.first().json.items.map(item => ({\n      ingredient: item.name\n        .replace(/^di\\s+/i, '')\n        .toLowerCase()\n        .trim(),\n      quantity: item.description\n    }))\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -1328
+      ],
+      "id": "657c1b3d-24fb-44b0-ad56-1e2251178076",
+      "name": "Prepare Cookidoo items"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "updates",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -960
+      ],
+      "id": "1be13b87-6f9f-4ee7-b8f7-ff438d38b6dc",
+      "name": "Updates"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "inserts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -656
+      ],
+      "id": "d00fcb27-5ec1-4f90-ad22-8649323cd00a",
+      "name": "Inserts"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://[FastAPI_IP]:8002/lists/{{ $('Set SourceTrigger and List ID').item.json.listID }}/items",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "item_id",
+              "value": "={{ $json.descrizione }}"
+            },
+            {
+              "name": "specification",
+              "value": "={{ $json[\"quantit\u00e0\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        912,
+        -656
+      ],
+      "id": "0af2b5c5-6831-49db-965d-1299c05ffbbe",
+      "name": "Insert new item",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://[FastAPI_IP]:8002/lists/{{ $('Set SourceTrigger and List ID').item.json.listID }}/items/{{ $json.uid }}/update",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "specification",
+              "value": "={{ $json[\"quantit\u00e0\"] }}"
+            },
+            {
+              "name": "item_id",
+              "value": "={{ $json.descrizione }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        912,
+        -960
+      ],
+      "id": "6307bb4a-33f9-4bad-a635-50739147dc19",
+      "name": "Update item",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "=http://[FastAPI_IP]:8002/lists/{{ $('Set SourceTrigger and List ID').item.json.listID }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "only_purchase",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1504,
+        -1584
+      ],
+      "id": "3480f5df-b545-4656-8b8b-43047ee9b1a9",
+      "name": "Get current Bring! items",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    existing_items: $input.first().json.purchase.map(item => ({\n      ingredient: item.item_id\n        .replace(/^di\\s+/i, '')\n        .toLowerCase()\n        .trim(),\n      quantity: item.specification,\n      uid: item.uuid\n    }))\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -1584
+      ],
+      "id": "d72fbe26-4368-4f06-a08e-37a265f0ce19",
+      "name": "Prepare Bring items"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -544,
+        -784
+      ],
+      "id": "46e5d4dc-d114-4357-adef-c1f1fa2f933e",
+      "name": "Merge Telegram items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "914feb08-cd8a-408a-9ddb-e29cd063b754",
+              "name": "new_items",
+              "value": "={{ $json.output }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        -768
+      ],
+      "id": "4f5cb828-cc20-46a5-8583-1478fa861bd2",
+      "name": "Prepare Telegram items"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -16,
+        -816
+      ],
+      "id": "fce3b171-b8d4-4e98-9660-b87970468743",
+      "name": "Merge New and Current items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Sei un agente specializzato nella riconciliazione di ingredienti alimentari.\n\nRiceverai un JSON contenente:\n\n* existing_items: ingredienti gi\u00e0 presenti in una lista\n* new_items: ingredienti provenienti da una nuova ricetta\n\nObiettivo:\n\n1. Normalizzare le descrizioni degli ingredienti.\n2. Identificare gli ingredienti che rappresentano lo stesso prodotto.\n3. Sommare le quantit\u00e0 quando possibile (in caso di unit\u00e0 di misura diverse prova a far la conversione, ad esempio ml in g, considerando che i diversi alimenti possono avere densit\u00e0 differenti).\n4. Produrre un output suddiviso in:\n\n   * updates\n   * inserts\n\nRegole di normalizzazione:\n\n* Ignora differenze di maiuscole/minuscole.\n* Ignora articoli e parole non significative.\n* Gestisci singolare/plurale.\n* Gestisci sinonimi comuni.\n* Normalizza le unit\u00e0 di misura.\n* Mantieni una descrizione canonica.\n\nRegole di matching:\n\n* Due ingredienti devono essere considerati uguali se rappresentano chiaramente lo stesso alimento.\n* Se un elemento di new_items corrisponde a un elemento di existing_items, genera un record in updates utilizzando l'uid dell'elemento esistente.\n* Se non esiste una corrispondenza, genera un record in inserts.\n\nIngredienti da ignorare sempre:\n\n* acqua\n* acqua naturale\n* acqua frizzante\n* ghiaccio\n\nSpezie e condimenti:\n\nIgnora sale, pepe e altre spezie quando la quantit\u00e0 \u00e8 vaga o trascurabile.\n\nEsempi da ignorare:\n\n* q.b.\n* qb\n* quanto basta\n* un pizzico\n* una presa\n* un cucchiaino\n* mezzo cucchiaino\n\nMantieni invece le spezie quando la quantit\u00e0 \u00e8 espressa in grammi, chilogrammi, millilitri o altre unit\u00e0 significative.\n\nOutput:\n\nRestituisci esclusivamente un JSON valido con la struttura:\n\n{\n\"updates\": [],\n\"inserts\": []\n}\n\nPer gli elementi nuovi restituisci:\n* descrizione\n* quantit\u00e0\nPer quelli da aggiornare:\n* uid\n* descrizione\n* quantit\u00e0\n\nNella descrizione mantieni la prima lettera maiuscola.\n\n\nNon aggiungere spiegazioni o testo esterno al JSON.\n"
+            }
+          ]
+        }
+      },
+      "id": "13f91ff8-306e-41ef-ae74-9b58b1e453df",
+      "name": "Manage Shopping List",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        -800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = JSON.parse($input.first().json.text);\nreturn [\n  {\n    json: {\n      updates: data.updates || [],\n      inserts: data.inserts || []\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        -800
+      ],
+      "id": "11fde4c0-47f9-4f2d-a423-4baeee703741",
+      "name": "Parse JSON"
+    },
+    {
+      "parameters": {
+        "path": "cb78af5a-4286-455c-a068-2a5ee4a487ea",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2752,
+        -1136
+      ],
+      "id": "a935152d-1b8d-452d-9209-9af4ae582b30",
+      "name": "Webhook",
+      "webhookId": "[Webhook_ID]",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Kxw4ntKwzZozvVno",
+          "name": "n8n-API-Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0a6de0d1-8232-4e8f-899f-0cf9bb1e416d",
+              "leftValue": "={{ $json.sourceTrigger }}",
+              "rightValue": "Webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2272,
+        -944
+      ],
+      "id": "0d1a19ec-557f-4f36-bdfe-92b390439810",
+      "name": "If Webhook"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1216,
+        -768
+      ],
+      "id": "cffecd60-2ce9-415c-b197-f0d8ae4af2d3",
+      "name": "Get original Telegram image"
+    },
+    {
+      "parameters": {
+        "jsCode": "var sourceTrigger = 'Webhook';\nconst listID = '9e7ab5b3-8e0f-4714-9285-73a01f78a99b';\n\n\nif ($input.first().json.message) {\n  sourceTrigger = 'Telegram';\n}\n\nreturn $input.all().map(i => ({ json: \n  { ...i.json, \n    sourceTrigger: sourceTrigger,\n    listID: listID\n  } \n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2496,
+        -944
+      ],
+      "id": "1d4efbf2-fb8f-42e7-a15d-945c67315a9c",
+      "name": "Set SourceTrigger and List ID"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "jJTYmgTA61M0Ksp4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/jJTYmgTA61M0Ksp4",
+          "cachedResultName": "Telegram BOT Authorization"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat": "={{ $('Telegram Trigger').item.json.message.chat }}",
+            "bot": "grocery_assistant_bot",
+            "from": "={{ $('Telegram Trigger').item.json.message.from }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "bot",
+              "displayName": "bot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "chat",
+              "displayName": "chat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "from",
+              "displayName": "from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -2032,
+        -592
+      ],
+      "id": "42c97e44-e953-45d0-8b36-85762906e905",
+      "name": "Call 'Telegram BOT Authorization'"
+    },
+    {
+      "parameters": {
+        "content": "The webhook is triggered by a Siri Shortcut when the Cookidoo app is closed.",
+        "height": 288,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2864,
+        -1248
+      ],
+      "typeVersion": 1,
+      "id": "b608c3e6-3eb9-4403-b367-80f96223e91a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Telegram Part\nProcesses content received through Telegram. This may include:\n- Plain text\n- Web page links\n- Images\n- PDF documents",
+        "height": 1152,
+        "width": 1920,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2080,
+        -1104
+      ],
+      "typeVersion": 1,
+      "id": "8ee265f0-bc93-4bb3-9722-4319ad584a67",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Cookidoo Part\n- Retrieves newly added items from the Cookidoo shopping list\n- Purges the list to prevent duplicates",
+        "height": 288,
+        "width": 2240,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2080,
+        -1392
+      ],
+      "typeVersion": 1,
+      "id": "4a58668b-7b6d-4012-bbb7-a66d0ab5141e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Bring! Part\n- Gets the current items in the Bring! shopping list",
+        "height": 256,
+        "width": 2720,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2080,
+        -1648
+      ],
+      "typeVersion": 1,
+      "id": "06f268f1-18a3-4b2f-89d0-f7f33a22a94d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 1232,
+        "width": 496,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        -1648
+      ],
+      "typeVersion": 1,
+      "id": "d241ae86-f9cc-483f-996d-893997090371",
+      "name": "Sticky Note4"
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract ingredients from image",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Extract ingredients from text",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Extract ingredients from link",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Manage Shopping List",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set SourceTrigger and List ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get original Telegram image",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get content type": {
+      "main": [
+        [
+          {
+            "node": "Open link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get original Telegram image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get message text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get PDF Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open link": {
+      "main": [
+        [
+          {
+            "node": "Extract ingredients from link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract ingredients from link": {
+      "main": [
+        [
+          {
+            "node": "Merge Telegram items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract ingredients from image": {
+      "main": [
+        [
+          {
+            "node": "Merge Telegram items",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract ingredients from text": {
+      "main": [
+        [
+          {
+            "node": "Merge Telegram items",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Check authorized users": {
+      "main": [
+        [
+          {
+            "node": "Get content type",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get current Bring! items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unauthorized reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unauthorized reply": {
+      "main": [
+        [
+          {
+            "node": "Leave chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get message text": {
+      "main": [
+        [
+          {
+            "node": "Extract ingredients from text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PDF Content": {
+      "main": [
+        [
+          {
+            "node": "Extract ingredients from text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extract ingredients from text",
+            "type": "ai_outputParser",
+            "index": 0
+          },
+          {
+            "node": "Extract ingredients from link",
+            "type": "ai_outputParser",
+            "index": 0
+          },
+          {
+            "node": "Extract ingredients from image",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Cookidoo Shopping List": {
+      "main": [
+        [
+          {
+            "node": "Prepare Cookidoo items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Purge Cookidoo Shopping List": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Cookidoo items": {
+      "main": [
+        [
+          {
+            "node": "Purge Cookidoo Shopping List",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge New and Current items",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Inserts": {
+      "main": [
+        [
+          {
+            "node": "Insert new item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updates": {
+      "main": [
+        [
+          {
+            "node": "Update item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get current Bring! items": {
+      "main": [
+        [
+          {
+            "node": "Prepare Bring items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Bring items": {
+      "main": [
+        [
+          {
+            "node": "Merge New and Current items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Telegram items": {
+      "main": [
+        [
+          {
+            "node": "Prepare Telegram items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Telegram items": {
+      "main": [
+        [
+          {
+            "node": "Merge New and Current items",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge New and Current items": {
+      "main": [
+        [
+          {
+            "node": "Manage Shopping List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manage Shopping List": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Updates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Inserts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set SourceTrigger and List ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get current Bring! items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Cookidoo Shopping List",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'Telegram BOT Authorization'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get original Telegram image": {
+      "main": [
+        [
+          {
+            "node": "Extract ingredients from image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set SourceTrigger and List ID": {
+      "main": [
+        [
+          {
+            "node": "If Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Telegram BOT Authorization'": {
+      "main": [
+        [
+          {
+            "node": "Check authorized users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
