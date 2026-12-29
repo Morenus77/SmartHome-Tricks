@@ -15,6 +15,16 @@ In addition you will find not only tricks related to the technical aspects of th
 ## Complete Use Cases
 Here you can find some complete use cases, wich can be complex automations that involve more systems or technologies.
 
+### [Build a personal AI for your home — with a private knowledge base](/use-cases/personal-ai-private-knowledge-base/README.md)
+<a href="/use-cases/personal-ai-private-knowledge-base/README.md"><img src="/use-cases/personal-ai-private-knowledge-base/preview.webp" alt="preview" width="50%"></a>
+
+An AI Agent that orchestrates three very different kinds of knowledge — Home Assistant as a delegated third-party system, a vector store over your static private documents, and a realtime API over you...<br/>
+It uses `n8n`, `Open AI`, `Home Assistant`, `Vector Store`, `REST API` and a bit of `javascript` programming.
+
+<sub>**Date:** 16/08/2026, **Updated:** 27/12/2026<br/>**Tags:** Open AI, n8n, Telegram Bot, Home Assistant, Proxmox VE, RAG, REST API, Claude AI, oMLX, Local AI</sub>
+
+<br/>
+
 ### [Bring AI Local — Build your private LLM server](/use-cases/private-llm-server/README.md)
 <a href="/use-cases/private-llm-server/README.md"><img src="/use-cases/private-llm-server/preview.webp" alt="preview" width="50%"></a>
 
@@ -30,16 +40,6 @@ Turn a Mac Studio always-on into a private AI inference server with oMLX — ser
 Bring! on the Apple Watch, Cookidoo in the Thermomix... and one AI assistant to orchestrate them both. Here is V2 of my AI Shopping Assistant, which extends everything V1 could do, plus Cookidoo, but ...
 
 <sub>**Date:** 29/09/2026<br/>**Tags:** n8n, OpenAI, Telegram Bot, FastAPI, Cookidoo, Bring!, Siri Shortcuts, REST API</sub>
-
-<br/>
-
-### [Build a personal AI for your home — with a private knowledge base](/use-cases/personal-ai-private-knowledge-base/README.md)
-<a href="/use-cases/personal-ai-private-knowledge-base/README.md"><img src="/use-cases/personal-ai-private-knowledge-base/preview.webp" alt="preview" width="50%"></a>
-
-An AI Agent that orchestrates three very different kinds of knowledge — Home Assistant as a delegated third-party system, a vector store over your static private documents, and a realtime API over you...<br/>
-It uses `n8n`, `Open AI`, `Home Assistant`, `Vector Store`, `REST API` and a bit of `javascript` programming.
-
-<sub>**Date:** 16/08/2026<br/>**Tags:** Open AI, n8n, Telegram Bot, Home Assistant, Proxmox VE, RAG, REST API, Claude AI, oMLX, Local AI</sub>
 
 <br/>
 
