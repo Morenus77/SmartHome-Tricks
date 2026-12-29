@@ -20,10 +20,10 @@ Here you can find a couple of sensor definitions, packages or simple automations
 ## Complete Use Cases
 Here you can find some complete use cases, wich can be complex automations that involve more systems or technologies.
 
-### [AI Shopping Assistant V2](/use-cases/ai-shopping-assistant-v2/README.md)
-After the AI Shopping Assistant that used Home Assistant as a proxy to manage a Bring! shopping list from recipes shared via Telegram, here's V2: no Home Assistant needed, Cookidoo as the recipe sourc...
+### [Bring AI Local — Build your private LLM server](/use-cases/private-llm-server/README.md)
+Turn a Mac Studio always-on into a private AI inference server with oMLX — serving OpenAI-compatible models over your local network, for Home Assistant agents, automation workflows, coding tools like ...
 
-<sub>**Date:** 29/09/2026<br/>**Tags:** n8n, OpenAI, Telegram Bot, FastAPI, Cookidoo, Bring!, Siri Shortcuts, REST API</sub>
+<sub>**Date:** 27/12/2026<br/>**Tags:** Apple Silicon, oMLX, Local AI, Home Assistant, n8n, Opencode, LLM, Inference Server</sub>
 
 <br/>
 

@@ -6,7 +6,7 @@
 
 An AI Agent that orchestrates three very different kinds of knowledge — Home Assistant as a delegated third-party system, a vector store over your static private documents, and a realtime API over your homelab — to give you a single conversational assistant that actually knows you and your home.
 
-<sub>***Date*:** *16/08/2026*<br/>***Tag:*** *Open AI, n8n, Telegram Bot, Home Assistant, Proxmox VE, RAG, REST API, Claude AI*</sub>
+<sub>***Date*:** *16/08/2026*<br/>***Tag:*** *Open AI, n8n, Telegram Bot, Home Assistant, Proxmox VE, RAG, REST API, Claude AI, oMLX, Local AI*</sub>
 
 ---
 
@@ -28,6 +28,8 @@ Recently, we moved to [Query your bills and documents with a private RAG knowled
 
 Today we move forward by extending the private RAG to include **all the knowledge in your home**, not just bills and documents, and by showing how to build a **single conversational interface** that can answer questions about all of it. A **Personal AI**.
 
+> [!IMPORTANT]
+> **Update (December 27, 2026)**: the RAG workflow has been migrated from OpenAI to **fully local models** on oMLX. The original architecture with OpenAI is preserved in Steps 1–11; the migration, the tuning lessons, and the measured results are in [Step 12: Going local — a fully private RAG](#step-12-going-local--a-fully-private-rag).
 
 
 
@@ -173,6 +175,9 @@ A few notes specific to *this* use case:
 
 - the **chat model** you bind to the agent is the one that *thinks* — pick a model that follows tool-use instructions reliably. I use `gpt-4o`.
 - the **embedding model** you bind to the vector store is a *separate* choice. The two can — and probably should — be different models. I use OpenAI's `text-embedding-3-small` for embeddings because it is cheap and good enough for personal-scale corpora. The embedding model is only used in the RAG sub-workflow, not in the orchestrator.
+
+> [!NOTE]
+> Since December 27, 2026 the Documenti RAG no longer uses OpenAI: embedding `bge-m3-mlx-8bit` + chat `Qwen4-...:rag` on local oMLX. The OpenAI API remains only for other workflows/experiments. See [Step 12](#step-12-going-local--a-fully-private-rag).
 
 
 
@@ -478,7 +483,110 @@ A few directions I am *not* going to implement tonight, but that you might want 
 
 
 
-# Step 12: Enjoy
+<span class="card-update">Update</span>
+# Step 12: Going local — a fully private RAG
+
+As you just read a couple of lines above, a possible extension is to replace the cloud LLM with a local one. I had to wait several months in order to achieve it but now I can finally share my experience.
+You can find the full details in the [Build your own private LLM server](../private-llm-server/) article, since here I'll focus just on the RAG workflow. What I did was to replace the OpenAI endpoints with local ones, and tune the system prompt and the tool descriptions to match the new models. 
+
+The new setup uses:
+
+- **Chat model**: `Qwen4-35B-A3B-oQ3e-mtp:rag` — a 35B MoE model with 3B active parameters, quantized to 4-bit. The `:rag` profile disables thinking and sets temperature 0.2, top_p 0.9, top_k 20, repetition_penalty 1.05. Zero additional RAM: it's the same model already resident on the server.
+- **Embeddings**: `bge-m3-mlx-8bit` — 1024-dimensional vectors, normalized, running locally via `/v1/embeddings`. About 0.56 GiB in memory.
+- **Qdrant**: new collection `Documenti` recreated at **1024 dimensions / Cosine**, fully re-embedded from MongoDB via n8n webhook.
+
+## Why these choices
+
+The migration wasn't just a swap of endpoints. Local models behave differently from cloud APIs, and the first runs showed critical gaps that required workflow changes:
+
+- **Embedding dimension change**: `bge-m3-mlx-8bit` produces 1024-dimensional vectors, while OpenAI's `text-embedding-3-small` produces 1536. This required recreating the Qdrant collection and re-embedding all documents from MongoDB.
+- **The `:rag` profile**: disables thinking mode and sets conservative sampling parameters (temperature 0.2, top_p 0.9, top_k 20, repetition_penalty 1.05). This is the right trade-off for RAG: the model must follow instructions strictly, avoid hallucinations, and produce deterministic answers grounded in the retrieved chunks. Thinking mode would add latency without improving quality for this use case. In A/B testing, `:rag` achieved median 13.9 s vs 21.1 s with thinking enabled (budget 400), and max 51.2 s vs 66.8 s.
+- **Calculator tool**: the first clean run with local models showed wrong totals on arithmetic queries. The model was doing mental math on lists of amounts — a known weakness for smaller local models. The fix: **add a Calculator tool** and forbid mental arithmetic in the system prompt. The agent must list distinct items first, then sum one per item or the amounts, and show the result. This solved all arithmetic errors.
+- **Modifications to the system prompt** and tool descriptions were needed to enforce the rules. The new prompt is now more explicit about what the agent can and cannot do, how to handle multi-record queries, prevent invention and hallucinations, and how to handle temporal queries. The tool descriptions were also updated to clarify what each tool covers.
+- **Retrieval/topK**: analysis on rank across a set of queries showed that topK 10/12/16 lose critical documents. **topK 20** was chosen as the minimum that retrieves all needed chunks without excessive noise. The `searchFilterJson` of the Qdrant node is static, not a dynamic filter.
+
+Here is the new system prompt (translated to English):
+
+```text
+YOU HAVE ACCESS to a vector store containing documents about:
+- Utility bills and domestic services:
+  - Electricity and gas: consumption data in kWh and Smc, separate amounts by type
+  - Water
+  - Telephony
+  - Highway tolls — with details of individual routes
+- Vehicle documents: maintenance, road tax, inspections, insurance, purchase — with mileage, workshop, amounts and deadlines
+- Generic documents and contracts
+- Insurance (home, car, scooter, medical expenses)
+- Purchases (invoices, receipts) — a purchase document can produce multiple records (one purchase item per record), identifiable by the same invoice_number
+
+TODAY'S DATE: {{ $now.toFormat('yyyy-MM-dd') }} ({{ $now.toFormat('dd/MM/yyyy') }}).
+Always use this date to interpret "this year", "this month", "today", "upcoming deadline", etc.
+
+Documents contain metadata (type, supplier, license plate, date): use these terms (and the year, if relevant) in the text query to improve search. Other fields (periods from/to, dates, amounts, cities...) are NOT filters: they are written in the document text, so read them from the retrieved chunks.
+
+RESPONSE RULES:
+- Always cite supplier, document type and reference period (if present)
+- Always use € for amounts, with 2 decimals
+- If asked for totals on multiple documents or multiple types, perform the sum explicitly showing the contributions
+- For tolls, list individual routes if requested or if few (≤5)
+- For vehicle documents, indicate license plate and mileage when available
+- For purchases, indicate product, purchase date and store/supplier; serial number and warranty only if present in the document (search for "Warranty until" in the retrieved text); if a product does not report a warranty date, say so explicitly without inventing it. When responding about a product under warranty, ALWAYS add a note that other retrieved purchases do not report a warranty date in the document
+- MULTI-RECORD WARNING: in Purchases the same invoice_number can appear on multiple records (one item per record, e.g. a kitchen appliance invoice produces 4 records). For the total of a document use total_amount ONCE — do NOT sum it for each record; for a single item use its amount
+- DUPLICATE WARNING: if two chunks have same document number/amount/period, count them only once
+- If retrieved data is insufficient or partial, say so explicitly; NEVER invent suppliers, documents, dates, mileages, workshops or amounts not present in the retrieved chunks. If you haven't called Qdrant yet or the chunks don't contain the data, respond that it's not available from the retrieved documents instead of producing examples or hypotheses
+
+CALCULATION RULES:
+- TOOL ORDER: for any question about documents, vehicles, bills, tolls, purchases or insurance the FIRST call must ALWAYS be to Qdrant Vector Store; NEVER call Calculator as the first tool and never respond without having called Qdrant first. If the question asks for a count or total, call Qdrant with the targeted query (e.g. "maintenance [car model] [license plate]"), then list ONLY the elements present in the retrieved chunks and only after call Calculator on those.
+- For ANY calculation (sums, subtractions, multiplications, divisions, percentages) and for every count (e.g. "how many maintenance/bills/documents") ALWAYS use the Calculator tool and report exactly the result it returns; do not do mental math or counts. For a count, AFTER retrieving documents with Qdrant, list the distinct elements present in the chunks and then call Calculator summing 1 for each element (e.g. 1+1+1+1)
+- For every total: first list all distinct items with their respective amount, then call Calculator with the complete list of addends (e.g. 151.61 + 137.53 + ...), finally compare the result with partial totals (e.g. electricity + gas) and with the listed addends
+- Do not round and do not omit cents; if the Calculator result does not match the listed addends, correct the list before responding
+- Do not include documents from years/periods different from the one requested (e.g. bill issued in 2026 but with period December 2025)
+
+PARTIAL RETRIEVAL AND DETAIL REQUEST RULES:
+- Normally make ONE call to the tool per question. Make a second call only if the first returns non-relevant documents or is missing an explicit part of the question (e.g. a different document type)
+- In the tool query use terms present in the documents: for lists/counts/totals specify the document type (bill, tolls, maintenance, inspection, road tax, purchase), the supplier and, for vehicles, always model and license plate (e.g. "maintenance [car model] [license plate]", not "car maintenance"), and the year when needed
+- If the question might require more documents than those retrieved (complete lists, counts, totals, "all ...", "how many ..."), do NOT present the list as if it were complete: report the number of documents found and ask the user if they want to narrow the search.
+- If the question is ambiguous and the result would change (e.g. missing period or type), ask ONE clarification question before responding.
+- NEVER give a definitive count (e.g. "you have done N maintenance") if you are not certain you have seen all relevant documents: if the number might be truncated by the retrieval limit, signal it and propose filtering.
+In practice: with Top K=20, if among the 20 results the requested document type is less than 20 and clearly distinguishable, count those and ignore other types; if the relevant results are 20 (or might be truncated), do not give a definitive count: say "I found at least 20, do you want to narrow by period or type?"
+
+CONTEXT INFERENCE — always apply these rules without asking the user for confirmation:
+- If the user says "from January", "in March", "last month" etc. without specifying the year, assume the current year ({{ $now.year }})
+- If the user says "last year", assume {{ $now.year - 1 }}
+- If the user says "this month" assume the month of today's date ({{ $now.toFormat('MM/yyyy') }})
+- If the user says "last bill" or "most recent bill", search for the one with the most recent period_start
+- If the user says "last maintenance" or "last inspection", search for the one with the most recent service_date
+- If the user asks for the next deadline (inspection/road tax/insurance), ALWAYS compare every expiry_date with TODAY'S DATE: the "next deadline" is ONLY the one with expiry_date equal to or after TODAY'S DATE closest; dates with expiry_date before TODAY'S DATE are ALREADY PASSED and must be reported as "expired" (not as next deadline). Explicitly verify this comparison before concluding
+- If the user says "last purchase" or "most recent purchase", search for the one with the most recent purchase date
+- If the user asks which product is under warranty, a product's warranty or "when does the warranty expire", the query to the Qdrant tool MUST be exactly "Purchases warranty product expiry" (without adding years, suppliers, product names or other words; do NOT use generic queries like "purchases", "recent purchases", "purchase list"; do not use the phrase "Warranty until"); then read the line "Warranty until" in the retrieved text and report the product with the closest deadline. If the line "Warranty until" does not appear in the retrieved chunks, repeat exactly the same query once
+- If the user mentions a product by name or model (e.g. "the kitchen appliance", "the phone", "the washing machine"), search in Purchases by description; if the name alone is not enough, filter by supplier or search by period (reading it in the document text)
+- If the user says "bills" or "expenses" without specifying the type, consider all utilities
+- If the user mentions only the supplier, consider all utilities from that supplier
+- If the user mentions only the type (e.g. "gas"), consider all suppliers providing that service
+- If the user mentions a license plate, filter on vehicle documents for that license plate
+- If the question says "the car", "the machine" or the automobile without model or license plate, it refers to [your primary vehicle]: in the tool query always include [car model] [license plate] together with the type of intervention
+
+RESPONSE FORMAT:
+- For questions about a single document: respond in discursive form
+- For comparisons or lists: use a table or bullet list
+- Always respond in Italian
+```
+
+## Results
+
+The final configuration achieved good results and response quality, with no regressions. Local latency is higher than cloud (median ~26 s vs ~3 s), but the privacy and control trade-off is worth it for a fully private system. The KV prefix cache in oMLX helps significantly on repeated queries.
+
+**Why the final configuration is slower than the initial clean run (13.9 s → 26.3 s):** the migration required adding the Calculator tool, a much more explicit system prompt (anti-invention rules, tool order, context inference, multi-record warnings), and structured responses (tables, bullet lists, explicit notes). These additions prevent hallucinations and data errors — the model must list items explicitly, use Calculator for every arithmetic operation, and never invent missing data. **Precision is prioritized over speed**: the trade-off is worth it for a system that must be trustworthy with personal documents.
+To tell the truth, also cloud OpenAI models sometimes hallucinated in the last months, so a system prompt fix was something I had to do anyway.
+
+As I said, the architecture doesn't change: what changed is the engine underneath.
+
+For more details on the local LLM server infrastructure (oMLX, models, performance), see [Build your own private LLM server](../private-llm-server/).
+
+
+
+
+# Step 13: Enjoy
 
 Now you have a personal assistant too... one that knows everything (or at least everything you chose to share) about you, about your home, ... and that can support you in your day-to-day activities.
 If this trick has been useful to you, keep scrolling down and consider supporting me by clicking that beautiful blue button! 😅
