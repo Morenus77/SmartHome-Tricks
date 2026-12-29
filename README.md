@@ -17,6 +17,7 @@ Here you can find some complete use cases, wich can be complex automations that 
 
 ### [Bring AI Local — Build your private LLM server](/use-cases/private-llm-server/README.md)
 <a href="/use-cases/private-llm-server/README.md"><img src="/use-cases/private-llm-server/preview.webp" alt="preview" width="50%"></a>
+
 Turn a Mac Studio always-on into a private AI inference server with oMLX — serving OpenAI-compatible models over your local network, for Home Assistant agents, automation workflows, coding tools like ...
 
 <sub>**Date:** 27/12/2026<br/>**Tags:** Apple Silicon, oMLX, Local AI, Home Assistant, n8n, Opencode, LLM, Inference Server</sub>
@@ -25,6 +26,7 @@ Turn a Mac Studio always-on into a private AI inference server with oMLX — ser
 
 ### [AI Shopping Assistant V2](/use-cases/ai-shopping-assistant-v2/README.md)
 <a href="/use-cases/ai-shopping-assistant-v2/README.md"><img src="/use-cases/ai-shopping-assistant-v2/preview.webp" alt="preview" width="50%"></a>
+
 Bring! on the Apple Watch, Cookidoo in the Thermomix... and one AI assistant to orchestrate them both. Here is V2 of my AI Shopping Assistant, which extends everything V1 could do, plus Cookidoo, but ...
 
 <sub>**Date:** 29/09/2026<br/>**Tags:** n8n, OpenAI, Telegram Bot, FastAPI, Cookidoo, Bring!, Siri Shortcuts, REST API</sub>
@@ -33,6 +35,7 @@ Bring! on the Apple Watch, Cookidoo in the Thermomix... and one AI assistant to 
 
 ### [Build a personal AI for your home — with a private knowledge base](/use-cases/personal-ai-private-knowledge-base/README.md)
 <a href="/use-cases/personal-ai-private-knowledge-base/README.md"><img src="/use-cases/personal-ai-private-knowledge-base/preview.webp" alt="preview" width="50%"></a>
+
 An AI Agent that orchestrates three very different kinds of knowledge — Home Assistant as a delegated third-party system, a vector store over your static private documents, and a realtime API over you...<br/>
 It uses `n8n`, `Open AI`, `Home Assistant`, `Vector Store`, `REST API` and a bit of `javascript` programming.
 
@@ -42,6 +45,7 @@ It uses `n8n`, `Open AI`, `Home Assistant`, `Vector Store`, `REST API` and a bit
 
 ### [Query your bills and documents with a private RAG knowledge base](/use-cases/bills-documents-rag-knowledge-base/README.md)
 <a href="/use-cases/bills-documents-rag-knowledge-base/README.md"><img src="/use-cases/bills-documents-rag-knowledge-base/preview.webp" alt="preview" width="50%"></a>
+
 After the AI Bill Assistant files my bills and the Claude Code skill do the same for sporadic documents, the numbers were still stuck in folders, even if in a structured format. So I built a private R...<br/>
 It uses `n8n`, `Open AI`, `RAG`, `Vector Store` and a bit of `javascript` programming.
 
@@ -51,6 +55,7 @@ It uses `n8n`, `Open AI`, `RAG`, `Vector Store` and a bit of `javascript` progra
 
 ### [Scan and analyze documents with Claude Code](/use-cases/scan-analyze-documents-claude-code/README.md)
 <a href="/use-cases/scan-analyze-documents-claude-code/README.md"><img src="/use-cases/scan-analyze-documents-claude-code/preview.webp" alt="preview" width="50%"></a>
+
 A workshop service record, an inspection, the annual vehicle tax, an occasional receipt or contract — sporadic documents with no fixed layout never justified a dedicated n8n workflow. So I built a Cla...<br/>
 It uses `Claude AI`, `OCR`, `Mongo DB`, `REST API` and minimal configuration.
 
@@ -60,6 +65,7 @@ It uses `Claude AI`, `OCR`, `Mongo DB`, `REST API` and minimal configuration.
 
 ### [Proxmox HomeLab status monitoring](/use-cases/proxmox-homelab-status/README.md)
 <a href="/use-cases/proxmox-homelab-status/README.md"><img src="/use-cases/proxmox-homelab-status/preview.webp" alt="preview" width="50%"></a>
+
 I keep an eye on my whole Proxmox cluster without staring at dashboards: an n8n workflow reads the Proxmox API natively, walks nodes, VMs and LXC containers one by one, checks everything and messages ...<br/>
 It uses `n8n`, `Proxmox VE`, `Telegram Bot` and minimal configuration.
 
@@ -69,6 +75,7 @@ It uses `n8n`, `Proxmox VE`, `Telegram Bot` and minimal configuration.
 
 ### [House Sitter Chatbot](/use-cases/housesitter-chatbot/README.md)
 <a href="/use-cases/housesitter-chatbot/README.md"><img src="/use-cases/housesitter-chatbot/preview.webp" alt="preview" width="50%"></a>
+
 Forget having to be available when the house sitter arrives to open the gate and front door for her/him… a virtual butler will welcome her/him in your place, managing security and protecting you from ...<br/>
 It uses `Claude AI`, `Telegram Bot`, `Chatbot` and minimal configuration.
 
@@ -78,6 +85,7 @@ It uses `Claude AI`, `Telegram Bot`, `Chatbot` and minimal configuration.
 
 ### [Expose Dockge data to Homepage](/use-cases/dockge-homepage/README.md)
 <a href="/use-cases/dockge-homepage/README.md"><img src="/use-cases/dockge-homepage/preview.webp" alt="preview" width="50%"></a>
+
 This workaround allows Homepage to display real-time status information from Dockge container stacks, despite the absence of an official API, enabling centralized monitoring of your Docker containers.<br/>
 It uses `Docker's native JSON export`, `Node-RED` for API transformation, and `Homepage's custom API widget` with minimal system overhead.
 
@@ -87,6 +95,7 @@ It uses `Docker's native JSON export`, `Node-RED` for API transformation, and `H
 
 ### [Expose iOS Alarms to Home Assistant](/use-cases/sleep-alarm-home-assistant/README.md)
 <a href="/use-cases/sleep-alarm-home-assistant/README.md"><img src="/use-cases/sleep-alarm-home-assistant/preview.webp" alt="preview" width="50%"></a>
+
 This simple process allows Home Assistant to automatically access the next alarm set on an iPhone (both standard alarm and wake-up one), making it available for automations like preheating the house o...<br/>
 It uses only `Siri Shortcuts` and `Home Assistant` with just a bit of `Jinja2` templating.
 
@@ -96,6 +105,7 @@ It uses only `Siri Shortcuts` and `Home Assistant` with just a bit of `Jinja2` t
 
 ### [Public Transport Next Departure Time and Status](/use-cases/public-transport-schedule/README.md)
 <a href="/use-cases/public-transport-schedule/README.md"><img src="/use-cases/public-transport-schedule/preview.webp" alt="preview" width="50%"></a>
+
 With this workflow, every morning when I need to go to work, a widget on my smart home dashboard shows the waiting time for the next ferry departure, obtained from the official PDF schedule on the ope...<br/>
 It uses `n8n`, `Open AI`, `Home Assistant`, `Telegram`, `MQTT`, `REST API`, `Jinja2` and a bit of `javascript` programming.
 
@@ -105,6 +115,7 @@ It uses `n8n`, `Open AI`, `Home Assistant`, `Telegram`, `MQTT`, `REST API`, `Jin
 
 ### [AI Shopping Assistant](/use-cases/ai-shopping-assistant/README.md)
 <a href="/use-cases/ai-shopping-assistant/README.md"><img src="/use-cases/ai-shopping-assistant/preview.webp" alt="preview" width="50%"></a>
+
 With this trick, whenever you find a recipe you like on a website, a PDF, an image on Instagram, or even in a message from a friend, all you need to do is share the content on Telegram. An AI-based bo...<br/>
 It uses `n8n`, `Open AI`, `REST API`, `Telegram Bot`, `Home Assistant`, `Bring!` and almost no programming.
 
@@ -114,6 +125,7 @@ It uses `n8n`, `Open AI`, `REST API`, `Telegram Bot`, `Home Assistant`, `Bring!`
 
 ### [Automatic Instagram Posting](/use-cases/automatic-instagram-poster/README.md)
 <a href="/use-cases/automatic-instagram-poster/README.md"><img src="/use-cases/automatic-instagram-poster/preview.webp" alt="preview" width="50%"></a>
+
 Forget about spending time to manage your IG account (or Facebook page, Linkedin, ...): an AI based workflow will do it for you! This workflow takes the images you’ve edited and prepared for posting o...<br/>
 It uses `n8n`, `Open AI`, `Facebook REST API`, `Instagram`, `Facebook App`, `Google Drive` and just a very little `javascript` programming.
 
@@ -123,6 +135,7 @@ It uses `n8n`, `Open AI`, `Facebook REST API`, `Instagram`, `Facebook App`, `Goo
 
 ### [AI Bill Assistant](/use-cases/ai-bill-assistant/README.md)
 <a href="/use-cases/ai-bill-assistant/README.md"><img src="/use-cases/ai-bill-assistant/preview.webp" alt="preview" width="50%"></a>
+
 Forget about spending time to save and organize your bills, an AI based workflow will do it for you! This workflow read your bill related email, identify where the PDF bill is stored (it doesn't matte...<br/>
 It uses `n8n`, `Open AI`, `REST API` and almost no programming.
 
@@ -132,6 +145,7 @@ It uses `n8n`, `Open AI`, `REST API` and almost no programming.
 
 ### [Proxmox resources monitoring](/use-cases/proxmox-resources-monitoring/README.md)
 <a href="/use-cases/proxmox-resources-monitoring/README.md"><img src="/use-cases/proxmox-resources-monitoring/preview.webp" alt="preview" width="50%"></a>
+
 This process allows to expose in Home Assistant (or other Smart Home Hub) all information about all LXC and VMs defined in a Proxmox VE node.<br/>
 It uses `Proxmox VE`, `Home Assistant`, `Node-RED`, `MQTT`, `MQTT Discovery`, `REST API` and a little `Javascript` programming.
 
@@ -141,6 +155,7 @@ It uses `Proxmox VE`, `Home Assistant`, `Node-RED`, `MQTT`, `MQTT Discovery`, `R
 
 ### [Connect a Ring Video Doorbell camera in Frigate](/use-cases/ring-video-doorbell-frigate/README.md)
 <a href="/use-cases/ring-video-doorbell-frigate/README.md"><img src="/use-cases/ring-video-doorbell-frigate/preview.webp" alt="preview" width="50%"></a>
+
 This process allows managing a Ring Video Doorbell (or another battery-powered camera) in Frigate or other NVR software that relies on continuous recording, without the risk of draining the battery.<br/>
 It uses several tecnologies and products like `Frigate`, `Home Assistant`, `Scrypted`, and `REST API`.
 
@@ -150,6 +165,7 @@ It uses several tecnologies and products like `Frigate`, `Home Assistant`, `Scry
 
 ### [Proxmox and Synology Backup status](/use-cases/proxmox-synology-backup/README.md)
 <a href="/use-cases/proxmox-synology-backup/README.md"><img src="/use-cases/proxmox-synology-backup/preview.webp" alt="preview" width="50%"></a>
+
 This workflow exposes to Home Assistant the backup status (last successfull backup date) of Proxmox VE, Synology Active Backup for Business and Synology Hyper Backup.<br/>
 In addition to `Proxmox VE`, `Synology DSM` and `Home Assistant` it uses a little `Javascript` programming and several tecnologies and products like `Node-RED`, `Gotify`, `MQTT`, `REST API`.
 
